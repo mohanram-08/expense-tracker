@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import {
+  CheckCircle2,
   Cloud,
   Download,
   FileJson,
@@ -7,6 +8,7 @@ import {
   LogOut,
   Moon,
   Plus,
+  Smartphone,
   Sun,
   Trash2,
 } from 'lucide-react';
@@ -38,6 +40,10 @@ interface SettingsPageProps {
   onAddCategory: (input: CategoryInput) => Promise<void>;
   onDeleteCategory: (id: string) => Promise<void>;
   onUpgradeGuest: () => void;
+  canInstall?: boolean;
+  isInstalled?: boolean;
+  isIOS?: boolean;
+  onInstallApp?: () => void;
 }
 
 export function SettingsPage({
@@ -49,6 +55,10 @@ export function SettingsPage({
   onAddCategory,
   onDeleteCategory,
   onUpgradeGuest,
+  canInstall,
+  isInstalled,
+  isIOS,
+  onInstallApp,
 }: SettingsPageProps) {
   const { mode, user, signOut } = useAuth();
   const { theme, setTheme } = useTheme();
@@ -354,6 +364,44 @@ export function SettingsPage({
               )}
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* Install as Desktop / Mobile App */}
+      <section className="card-surface p-5">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)]">
+              {isInstalled ? (
+                <CheckCircle2 className="h-4.5 w-4.5 text-[#10B981]" strokeWidth={1.75} />
+              ) : (
+                <Smartphone className="h-4.5 w-4.5 text-[var(--text-secondary)]" strokeWidth={1.75} />
+              )}
+            </div>
+            <div>
+              <h3 className="text-[14px] font-semibold text-[var(--text-primary)]">
+                {isInstalled ? 'App installed on this device' : 'Install Ledgr as an app'}
+              </h3>
+              <p className="mt-0.5 text-[12.5px] text-[var(--text-muted)]">
+                {isInstalled
+                  ? 'Running in standalone app mode with offline shell caching.'
+                  : isIOS
+                    ? 'In Safari on iPhone/iPad, tap Share → Add to Home Screen for the full-screen app.'
+                    : 'Install on Windows, macOS, Android, or Chrome/Edge for one-tap launch and offline access.'}
+              </p>
+            </div>
+          </div>
+
+          {!isInstalled && canInstall && onInstallApp && (
+            <button
+              type="button"
+              onClick={onInstallApp}
+              className="inline-flex h-8.5 items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 text-[12.5px] font-medium text-[var(--accent-fg)] transition-colors duration-150 hover:bg-[var(--accent-hover)]"
+            >
+              <Download className="h-3.5 w-3.5" strokeWidth={1.75} />
+              Install app
+            </button>
+          )}
         </div>
       </section>
 

@@ -74,6 +74,8 @@ function CashFlowTooltip({ active, payload, label, currency }: CustomTooltipProp
 }
 
 export function CashFlowChart({ data, currency }: CashFlowChartProps) {
+  const hasData = data.some((d) => d.income > 0 || d.expense > 0);
+
   return (
     <div className="h-[260px] w-full">
       <ResponsiveContainer width="100%" height="100%">
@@ -96,6 +98,8 @@ export function CashFlowChart({ data, currency }: CashFlowChartProps) {
             dy={8}
           />
           <YAxis
+            domain={hasData ? ['auto', 'auto'] : [0, 1000]}
+            allowDecimals={false}
             tickFormatter={(val: number) =>
               formatCurrency(val, currency, { compact: true })
             }

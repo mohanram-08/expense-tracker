@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Toaster } from 'sonner';
+import { Toaster, toast } from 'sonner';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { BottomNav } from '@/components/layout/BottomNav';
 import { Header } from '@/components/layout/Header';
@@ -13,6 +13,7 @@ import { BudgetsPage } from '@/pages/Budgets';
 import { SettingsPage } from '@/pages/Settings';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeContext';
+import { useInstallPrompt } from '@/hooks/useInstallPrompt';
 import {
   useBudgetsQuery,
   useCategoriesQuery,
@@ -52,6 +53,37 @@ function AuthenticatedWorkspace() {
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
 
   const [filters, setFilters] = useState<TransactionFilters>(createInitialFilters);
+  const { canInstall, isInstalled, isIOS, promptInstall } = useInstallPrompt();
+
+  const handleInstallApp = useCallback(async () => {
+    const outcome = await promptInstall();
+    if (outcome === 'accepted') {
+      toast.success('Ledgr installed on your device');
+    }
+  }, [promptInstall]);
+
+  // Handle PWA home-screen shortcuts (?action=add, ?route=transactions|budgets|settings)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const action = params.get('action');
+    const targetRoute = params.get('route');
+
+    if (
+      targetRoute === 'overview' ||
+      targetRoute === 'transactions' ||
+      targetRoute === 'budgets' ||
+      targetRoute === 'settings'
+    ) {
+      setRoute(targetRoute);
+    }
+    if (action === 'add') {
+      setEditingTx(null);
+      setQuickAddOpen(true);
+    }
+    if (action || targetRoute) {
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+  }, []);
 
   // Live cross-device sync via Supabase Realtime channels
   useRealtimeSync();
@@ -145,6 +177,8 @@ function AuthenticatedWorkspace() {
         onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
         onOpenQuickAdd={handleOpenQuickAdd}
         onOpenAccountDrawer={() => setAccountDrawerOpen(true)}
+        canInstall={canInstall}
+        onInstallApp={handleInstallApp}
         profile={profile}
       />
 
@@ -221,6 +255,10 @@ function AuthenticatedWorkspace() {
                 await mutations.removeCategory.mutateAsync(id);
               }}
               onUpgradeGuest={openAuthModal}
+              canInstall={canInstall}
+              isInstalled={isInstalled}
+              isIOS={isIOS}
+              onInstallApp={handleInstallApp}
             />
           )}
         </main>
@@ -255,6 +293,10 @@ function AuthenticatedWorkspace() {
         transactions={transactions}
         budgets={budgets}
         onUpgradeGuest={openAuthModal}
+        canInstall={canInstall}
+        isInstalled={isInstalled}
+        isIOS={isIOS}
+        onInstallApp={handleInstallApp}
       />
 
       {authModalOpen && <AuthPage isModal onClose={closeAuthModal} />}

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import {
+  CheckCircle2,
   Cloud,
   Download,
   FileJson,
@@ -8,6 +9,7 @@ import {
   Mail,
   Phone,
   ShieldCheck,
+  Smartphone,
   X,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -23,6 +25,10 @@ interface AccountDrawerProps {
   transactions: Transaction[];
   budgets: Budget[];
   onUpgradeGuest: () => void;
+  canInstall?: boolean;
+  isInstalled?: boolean;
+  isIOS?: boolean;
+  onInstallApp?: () => void;
 }
 
 export function AccountDrawer({
@@ -33,6 +39,10 @@ export function AccountDrawer({
   transactions,
   budgets,
   onUpgradeGuest,
+  canInstall,
+  isInstalled,
+  isIOS,
+  onInstallApp,
 }: AccountDrawerProps) {
   const { mode, user, signOut } = useAuth();
 
@@ -169,6 +179,39 @@ export function AccountDrawer({
                 {budgets.length}
               </p>
             </div>
+          </div>
+
+          {/* Install App */}
+          <div className="space-y-2">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+              App Install
+            </p>
+            {isInstalled ? (
+              <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50/60 px-3.5 py-2.5 text-[12.5px] font-medium text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-300">
+                <CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                Installed on this device
+              </div>
+            ) : canInstall && onInstallApp ? (
+              <button
+                type="button"
+                onClick={onInstallApp}
+                className="flex w-full items-center justify-between rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)]/50 px-3.5 py-2.5 text-[13px] font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--surface-subtle)]"
+              >
+                <span className="flex items-center gap-2.5">
+                  <Smartphone className="h-4 w-4 text-[#10B981]" strokeWidth={1.75} />
+                  Install Ledgr app
+                </span>
+                <span className="text-[11px] text-[var(--text-muted)]">Desktop / Mobile</span>
+              </button>
+            ) : isIOS ? (
+              <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)]/40 p-3 text-[12px] text-[var(--text-secondary)]">
+                On iPhone/iPad Safari, tap <strong>Share</strong> → <strong>Add to Home Screen</strong> to install Ledgr.
+              </div>
+            ) : (
+              <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)]/40 p-3 text-[12px] text-[var(--text-secondary)]">
+                Use your browser&apos;s address bar install icon (or menu → <strong>Install Ledgr</strong>) on Chrome, Edge, or Android.
+              </div>
+            )}
           </div>
 
           {/* Export */}

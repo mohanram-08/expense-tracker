@@ -2,6 +2,7 @@ import {
   ArrowLeftRight,
   ChevronLeft,
   ChevronRight,
+  Download,
   LayoutDashboard,
   Moon,
   Plus,
@@ -23,6 +24,8 @@ interface SidebarProps {
   onToggleCollapse: () => void;
   onOpenQuickAdd: () => void;
   onOpenAccountDrawer: () => void;
+  onInstallApp?: () => void;
+  canInstall?: boolean;
   profile: Profile | undefined;
 }
 
@@ -44,6 +47,8 @@ export function Sidebar({
   onToggleCollapse,
   onOpenQuickAdd,
   onOpenAccountDrawer,
+  onInstallApp,
+  canInstall,
   profile,
 }: SidebarProps) {
   const { theme, toggleTheme } = useTheme();
@@ -164,6 +169,21 @@ export function Sidebar({
 
       {/* Bottom utilities */}
       <div className={cn('border-t border-[var(--border)] p-3 space-y-1', collapsed && 'p-2')}>
+        {canInstall && onInstallApp && (
+          <button
+            type="button"
+            onClick={onInstallApp}
+            title="Install Ledgr app"
+            className={cn(
+              'flex w-full items-center gap-2.5 rounded-lg text-[13px] font-medium text-[var(--income-text)] transition-colors duration-150 hover:bg-emerald-50 dark:hover:bg-emerald-950/30',
+              collapsed ? 'h-9 justify-center' : 'h-8 px-2.5'
+            )}
+          >
+            <Download className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+            {!collapsed && <span>Install app</span>}
+          </button>
+        )}
+
         <button
           type="button"
           onClick={toggleTheme}
